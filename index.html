@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Community Resource Sharing System</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #eef2f7;
+    color: #222;
+}
+
+header {
+    background: linear-gradient(135deg,#123c69,#2193b0);
+    color: white;
+    text-align: center;
+    padding: 28px 12px;
+}
+
+header h1 {
+    margin-bottom: 10px;
+}
+
+nav {
+    background: #102b46;
+    padding: 13px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 8px;
+    display: inline-block;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+}
+
+.section {
+    background: white;
+    padding: 20px;
+    margin: 20px 0;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #00000012;
+}
+
+h2 {
+    color: #123c69;
+    margin-bottom: 15px;
+}
+
+input, select {
+    padding: 11px;
+    margin: 6px 3px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    max-width: 100%;
+}
+
+button {
+    background: #1675b9;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    margin: 5px 2px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #104d7a;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    min-width: 550px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 11px;
+    text-align: center;
+}
+
+th {
+    background: #1675b9;
+    color: white;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 15px;
+}
+
+.card {
+    background: #e5f3ff;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.card h3 {
+    color: #12629a;
+    margin-bottom: 8px;
+}
+
+.result {
+    background: #e8f7ec;
+    padding: 12px;
+    border-radius: 6px;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+canvas {
+    width: 100%;
+    height: 300px;
+    border: 1px solid #ddd;
+    margin-top: 15px;
+}
+
+#tree, #linked, #hash, #network {
+    padding: 15px;
+    background: #f3f7fb;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    background: #102b46;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 25px;
+}
+
+@media(max-width:600px) {
+    .container {padding: 10px;}
+    .section {padding: 14px;}
+    header h1 {font-size: 23px;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Smart Community Resource Sharing System</h1>
+<p>Manage, Search, Sort and Share Community Resources</p>
+</header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#resources">Resources</a>
+<a href="#search">Searching</a>
+<a href="#sorting">Sorting</a>
+<a href="#performance">Performance</a>
+<a href="#structures">Data Structures</a>
+</nav>
+
+<div class="container">
+
+<!-- Dashboard -->
+<section class="section" id="home">
+<h2>Dashboard</h2>
+<div class="cards">
+<div class="card">
+<h3>Total Resources</h3>
+<h2 id="total">10</h2>
+</div>
+<div class="card">
+<h3>Available</h3>
+<h2 id="available">8</h2>
+</div>
+<div class="card">
+<h3>Categories</h3>
+<h2>5</h2>
+</div>
+<div class="card">
+<h3>Community IDs</h3>
+<h2>10</h2>
+</div>
+</div>
+</section>
+
+<!-- Resources -->
+<section class="section" id="resources">
+<h2>Community Resources</h2>
+
+<input id="rid" placeholder="Resource ID">
+<input id="rname" placeholder="Resource Name">
+
+<select id="category">
+<option>Books</option>
+<option>Electronics</option>
+<option>Tools</option>
+<option>Furniture</option>
+<option>Sports</option>
+</select>
+
+<input id="owner" placeholder="Owner Name">
+
+<select id="status">
+<option>Available</option>
+<option>Borrowed</option>
+</select>
+
+<button onclick="addResource()">Add Resource</button>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Resource</th>
+<th>Category</th>
+<th>Owner</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="resourceTable"></tbody>
+</table>
+</div>
+</section>
+
+<!-- Searching -->
+<section class="section" id="search">
+<h2>Searching Algorithms</h2>
+
+<input type="number" id="searchID"
+placeholder="Enter Resource ID">
+
+<button onclick="linearSearch()">Linear Search</button>
+<button onclick="binarySearch()">Binary Search</button>
+
+<div class="result" id="searchResult">
+Search results will appear here.
+</div>
+</section>
+
+<!-- Sorting -->
+<section class="section" id="sorting">
+<h2>Sorting Algorithms</h2>
+
+<button onclick="sortData('bubble')">Bubble Sort</button>
+<button onclick="sortData('selection')">Selection Sort</button>
+<button onclick="sortData('merge')">Merge Sort</button>
+<button onclick="sortData('quick')">Quick Sort</button>
+
+<div class="result" id="sortResult">
+Sorting results will appear here.
+</div>
+</section>
+
+<!-- Performance -->
+<section class="section" id="performance">
+<h2>Algorithm Performance Comparison</h2>
+
+<div class="table-wrap">
+<table>
+<tr>
+<th>Algorithm</th>
+<th>Best Case</th>
+<th>Average Case</th>
+<th>Worst Case</th>
+</tr>
+<tr>
+<td>Linear Search</td>
+<td>O(1)</td>
+<td>O(n)</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td>Binary Search</td>
+<td>O(1)</td>
+<td>O(log n)</td>
+<td>O(log n)</td>
+</tr>
+<tr>
+<td>Bubble Sort</td>
+<td>O(n)</td>
+<td>O(n²)</td>
+<td>O(n²)</td>
+</tr>
+<tr>
+<td>Selection Sort</td>
+<td>O(n²)</td>
+<td>O(n²)</td>
+<td>O(n²)</td>
+</tr>
+<tr>
+<td>Merge Sort</td>
+<td>O(n log n)</td>
+<td>O(n log n)</td>
+<td>O(n log n)</td>
+</tr>
+<tr>
+<td>Quick Sort</td>
+<td>O(n log n)</td>
+<td>O(n log n)</td>
+<td>O(n²)</td>
+</tr>
+</table>
+</div>
+
+<h3 style="margin-top:20px">
+Linear Graph - Sorting Performance
+</h3>
+
+<p>Graph shows actual execution time in milliseconds.</p>
+
+<canvas id="performanceGraph" width="900" height="300"></canvas>
+
+<button onclick="runPerformance()">Run Performance Test</button>
+<div id="performanceResult" class="result"></div>
+</section>
+
+<!-- Data Structures -->
+<section class="section" id="structures">
+<h2>Data Structures Implementation</h2>
+
+<h3>1. Hash Table</h3>
+<p>Resources are stored using their IDs as keys.</p>
+<div id="hash"></div>
+
+<h3 style="margin-top:20px">2. Binary Search Tree</h3>
+<p>Resource IDs are inserted into a Binary Search Tree.</p>
+<div id="tree"></div>
+
+<h3 style="margin-top:20px">3. Doubly Linked List</h3>
+<p>Each resource has previous and next connections.</p>
+<div id="linked"></div>
+
+<h3 style="margin-top:20px">4. Community Graph</h3>
+<p>Graph represents resource owners and shared resources.</p>
+<div id="network"></div>
+</section>
+
+</div>
+
+<footer>
+<p>Smart Community Resource Sharing System</p>
+<p>DSA Semester Project</p>
+</footer>
+
+<script>
+
+// 10 SAMPLE RESOURCE IDs
+
+let resources = [
+{id:101,name:"Programming Book",category:"Books",owner:"Ali",status:"Available"},
+{id:102,name:"Laptop",category:"Electronics",owner:"Ahmed",status:"Borrowed"},
+{id:103,name:"Football",category:"Sports",owner:"Usman",status:"Available"},
+{id:104,name:"Drill Machine",category:"Tools",owner:"Hassan",status:"Available"},
+{id:105,name:"Office Chair",category:"Furniture",owner:"Bilal",status:"Available"},
+{id:106,name:"Science Book",category:"Books",owner:"Zain",status:"Borrowed"},
+{id:107,name:"Projector",category:"Electronics",owner:"Hamza",status:"Available"},
+{id:108,name:"Cricket Bat",category:"Sports",owner:"Umar",status:"Available"},
+{id:109,name:"Hammer",category:"Tools",owner:"Saad",status:"Available"},
+{id:110,name:"Study Table",category:"Furniture",owner:"Ahsan",status:"Available"}
+];
+
+// DISPLAY RESOURCES
+
+function displayResources() {
+
+let table = document.getElementById("resourceTable");
+
+table.innerHTML = "";
+
+resources.forEach(r => {
+
+table.innerHTML += `
+<tr>
+<td>${r.id}</td>
+<td>${r.name}</td>
+<td>${r.category}</td>
+<td>${r.owner}</td>
+<td>${r.status}</td>
+<td>
+<button onclick="toggleStatus(${r.id})">
+Change Status
+</button>
+</td>
+</tr>`;
+
+});
+
+document.getElementById("total").innerText = resources.length;
+
+document.getElementById("available").innerText =
+resources.filter(r => r.status === "Available").length;
+
+updateStructures();
+
+}
+
+// ADD RESOURCE
+
+function addResource() {
+
+let id = Number(document.getElementById("rid").value);
+
+let name = document.getElementById("rname").value;
+
+let category = document.getElementById("category").value;
+
+let owner = document.getElementById("owner").value;
+
+let status = document.getElementById("status").value;
+
+if(!Number.isInteger(id) || id <= 0 || !name.trim() || !owner.trim()) {
+alert("Please enter a valid ID, resource name and owner.");
+return;
+}
+
+if(resources.some(r => r.id === id)) {
+alert("This ID already exists!");
+return;
+}
+
+resources.push({id,name,category,owner,status});
+
+displayResources();
+
+document.getElementById("rid").value = "";
+document.getElementById("rname").value = "";
+document.getElementById("owner").value = "";
+
+}
+
+// CHANGE STATUS
+
+function toggleStatus(id) {
+
+let r = resources.find(x => x.id === id);
+
+if(r) {
+r.status = r.status === "Available" ? "Borrowed" : "Available";
+displayResources();
+}
+
+}
+
+// LINEAR SEARCH
+
+function linearSearch() {
+
+let id = Number(document.getElementById("searchID").value);
+
+let start = performance.now();
+
+let result = null;
+
+for(let i=0;i<resources.length;i++) {
+
+if(resources[i].id === id) {
+result = resources[i];
+break;
+}
+
+}
+
+let end = performance.now();
+
+document.getElementById("searchResult").innerHTML =
+result ?
+`Found: ${result.name}<br>
+Owner: ${result.owner}<br>
+Status: ${result.status}<br>
+Execution Time: ${(end-start).toFixed(5)} ms`
+:
+"Resource Not Found";
+
+}
+
+// BINARY SEARCH
+
+function binarySearch() {
+
+let id = Number(document.getElementById("searchID").value);
+
+let arr = [...resources].sort((a,b)=>a.id-b.id);
+
+let start = performance.now();
+
+let low = 0, high = arr.length-1, result = null;
+
+while(low <= high) {
+
+let mid = Math.floor((low+high)/2);
+
+if(arr[mid].id === id) {
+result = arr[mid];
+break;
+}
+
+if(arr[mid].id < id) {
+low = mid+1;
+} else {
+high = mid-1;
+}
+
+}
+
+let end = performance.now();
+
+document.getElementById("searchResult").innerHTML =
+result ?
+`Found: ${result.name}<br>
+Owner: ${result.owner}<br>
+Status: ${result.status}<br>
+Execution Time: ${(end-start).toFixed(5)} ms`
+:
+"Resource Not Found";
+
+}
+
+// SORTING ALGORITHMS
+
+function bubbleSort(a) {
+
+a = [...a];
+
+for(let i=0;i<a.length;i++) {
+for(let j=0;j<a.length-i-1;j++) {
+
+if(a[j].id > a[j+1].id) {
+
+[a[j],a[j+1]] = [a[j+1],a[j]];
+
+}
+
+}
+}
+
+return a;
+}
+
+function selectionSort(a) {
+
+a = [...a];
+
+for(let i=0;i<a.length;i++) {
+
+let min = i;
+
+for(let j=i+1;j<a.length;j++) {
+
+if(a[j].id < a[min].id) {
+min = j;
+}
+
+}
+
+[a[i],a[min]] = [a[min],a[i]];
+
+}
+
+return a;
+}
+
+function mergeSort(a) {
+
+if(a.length <= 1) return a;
+
+let mid = Math.floor(a.length/2);
+
+let left = mergeSort(a.slice(0,mid));
+
+let right = mergeSort(a.slice(mid));
+
+let result = [];
+
+while(left.length && right.length) {
+
+if(left[0].id <= right[0].id) {
+result.push(left.shift());
+} else {
+result.push(right.shift());
+}
+
+}
+
+return result.concat(left,right);
+}
+
+function quickSort(a) {
+
+if(a.length <= 1) return a;
+
+let pivot = a[a.length-1].id;
+
+let left = a.filter(x=>x.id < pivot);
+
+let right = a.filter(x=>x.id > pivot);
+
+return [...quickSort(left),
+a[a.length-1],
+...quickSort(right)];
+
+}
+
+function sortData(type) {
+
+let start = performance.now();
+
+let result;
+
+if(type==="bubble") result=bubbleSort(resources);
+
+if(type==="selection") result=selectionSort(resources);
+
+if(type==="merge") result=mergeSort(resources);
+
+if(type==="quick") result=quickSort(resources);
+
+let end = performance.now();
+
+document.getElementById("sortResult").innerHTML =
+
+type.toUpperCase()+" SORT<br>"+
+"Sorted IDs: "+
+result.map(x=>x.id).join(" → ")+"<br>"+
+"Execution Time: "+(end-start).toFixed(5)+" ms";
+
+}
+
+// PERFORMANCE TEST
+
+function runPerformance() {
+
+let data = [];
+
+for(let i=0;i<1000;i++) {
+data.push({
+id:Math.floor(Math.random()*100000),
+name:"Test",
+category:"Test",
+owner:"Test",
+status:"Available"
+});
+}
+
+let algorithms = [
+["Bubble Sort",bubbleSort],
+["Selection Sort",selectionSort],
+["Merge Sort",mergeSort],
+["Quick Sort",quickSort]
+];
+
+let times = [];
+
+algorithms.forEach(([name,fn])=>{
+
+let start = performance.now();
+
+fn(data);
+
+let end = performance.now();
+
+times.push({
+name:name,
+time:end-start
+});
+
+});
+
+document.getElementById("performanceResult").innerHTML =
+times.map(x=>x.name+": "+x.time.toFixed(3)+" ms").join("<br>");
+
+drawGraph(times);
+
+}
+
+// LINEAR PERFORMANCE GRAPH
+
+function drawGraph(data=[]) {
+
+let canvas = document.getElementById("performanceGraph");
+
+let ctx = canvas.getContext("2d");
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+let max = Math.max(1,...data.map(x=>x.time));
+
+let left = 65;
+let bottom = 250;
+let top = 25;
+let right = 870;
+
+ctx.beginPath();
+ctx.moveTo(left,top);
+ctx.lineTo(left,bottom);
+ctx.lineTo(right,bottom);
+ctx.stroke();
+
+for(let i=0;i<=5;i++) {
+
+let y=bottom-(bottom-top)*i/5;
+
+ctx.beginPath();
+ctx.moveTo(left,y);
+ctx.lineTo(right,y);
+ctx.strokeStyle="#dddddd";
+ctx.stroke();
+
+ctx.fillStyle="#222";
+ctx.fillText((max*i/5).toFixed(2),10,y+4);
+
+}
+
+if(!data.length) {
+ctx.fillStyle="#222";
+ctx.fillText("Click Run Performance Test",350,140);
+return;
+}
+
+ctx.beginPath();
+
+data.forEach((item,i)=>{
+
+let x=left+60+i*190;
+
+let y=bottom-(item.time/max)*(bottom-top);
+
+if(i===0) ctx.moveTo(x,y);
+else ctx.lineTo(x,y);
+
+ctx.fillStyle="#1675b9";
+ctx.fillRect(x-5,y-5,10,10);
+
+ctx.fillStyle="#222";
+ctx.fillText(item.name,x-40,bottom+20);
+
+ctx.fillText(item.time.toFixed(3)+" ms",x-25,y-12);
+
+});
+
+ctx.strokeStyle="#1675b9";
+ctx.lineWidth=2;
+ctx.stroke();
+
+}
+
+// HASH TABLE
+
+function createHashTable() {
+
+let hash = {};
+
+resources.forEach(r=>{
+
+hash[r.id]=r.name;
+
+});
+
+let html="";
+
+for(let key in hash) {
+
+html+=`<p>Key: ${key} → Value: ${hash[key]}</p>`;
+
+}
+
+document.getElementById("hash").innerHTML=html;
+
+}
+
+// BINARY SEARCH TREE
+
+function createBST() {
+
+let root=null;
+
+function insert(node,value) {
+
+if(!node) return {value,left:null,right:null};
+
+if(value < node.value)
+node.left=insert(node.left,value);
+
+else if(value > node.value)
+node.right=insert(node.right,value);
+
+return node;
+
+}
+
+resources.forEach(r=>{
+root=insert(root,r.id);
+});
+
+function show(node) {
+
+if(!node) return "";
+
+return `
+<div style="margin-left:15px">
+<strong>${node.value}</strong>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<div>Left: ${show(node.left) || "NULL"}</div>
+<div>Right: ${show(node.right) || "NULL"}</div>
+</div>
+</div>`;
+
+}
+
+document.getElementById("tree").innerHTML=show(root);
+
+}
+
+// DOUBLY LINKED LIST
+
+function createDoublyLinkedList() {
+
+let nodes=resources.map((r,i)=>({
+
+id:r.id,
+prev:i>0?resources[i-1].id:null,
+next:i<resources.length-1?resources[i+1].id:null
+
+}));
+
+document.getElementById("linked").innerHTML=
+
+nodes.map(n=>
+`<p>
+${n.prev===null?"NULL":n.prev}
+↔ <strong>${n.id}</strong> ↔
+${n.next===null?"NULL":n.next}
+</p>`
+).join("");
+
+}
+
+// COMMUNITY GRAPH
+
+function createGraph() {
+
+let owners=[...new Set(resources.map(r=>r.owner))];
+
+let html="<p>Community Resource Network:</p>";
+
+owners.forEach(owner=>{
+
+let owned=resources.filter(r=>r.owner===owner);
+
+html+=`<p>👤 ${owner} → `+
+owned.map(r=>"["+r.id+" "+r.name+"]").join(" → ")+
+"</p>";
+
+});
+
+document.getElementById("network").innerHTML=html;
+
+}
+
+// UPDATE ALL DATA STRUCTURES
+
+function updateStructures() {
+
+createHashTable();
+
+createBST();
+
+createDoublyLinkedList();
+
+createGraph();
+
+}
+
+// INITIALIZE SYSTEM
+
+displayResources();
+
+drawGraph();
+
+</script>
+
+</body>
+</html>
